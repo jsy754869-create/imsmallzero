@@ -75,9 +75,9 @@
   #photoHead .t small{font:500 13px/1 var(--sans);font-style:normal;margin-left:8px;opacity:.9}
   #photoHead .h{font:400 12px/1.4 var(--sans);opacity:.95}
   #closePhoto{position:absolute;right:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:0;background:#222;color:#fff;font:400 16px/30px var(--sans);display:none}
-  #punchCursor{position:absolute;left:0;top:0;width:334px;height:253px;pointer-events:none;display:none;z-index:50;transform-origin:83px 105px;transition:scale .08s}
+  #punchCursor{position:absolute;left:0;top:0;width:260px;height:460px;pointer-events:none;display:none;z-index:50;transform-origin:131.7px 135.1px;transition:scale .08s}
   #punchCursor.press{scale:.93}
-  #punchCursor img{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+  #punchCursor img{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.32))}
   #aim{position:absolute;pointer-events:none;display:none;z-index:49;border:1.5px dashed rgba(255,255,255,.95);outline:1px dashed rgba(0,0,0,.35);outline-offset:-3px}
   .flying{position:absolute;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 
@@ -296,12 +296,9 @@
   stage.addEventListener('pointermove', e => {
     if (mode!=='punch') { cursor.style.display='none'; aim.style.display='none'; return; }
     const p = toStage(e);
+    const c = overPhoto(p) ? clampCenter(p) : p;   // opening snaps inside the photo
     cursor.style.display='block';
-    cursor.style.left = (p.x-83)+'px'; cursor.style.top = (p.y-105)+'px';
-    if (overPhoto(p)){
-      const c = clampCenter(p);
-      aim.style.display='block'; aim.style.left=(c.x-S/2)+'px'; aim.style.top=(c.y-S/2)+'px'; aim.style.width=S+'px'; aim.style.height=S+'px';
-    } else aim.style.display='none';
+    cursor.style.left = (c.x-131.7)+'px'; cursor.style.top = (c.y-135.1)+'px';
   });
   stage.addEventListener('pointerdown', e => { if (mode==='punch') cursor.classList.add('press'); });
   addEventListener('pointerup', () => cursor.classList.remove('press'));

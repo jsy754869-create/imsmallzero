@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const SCALE = 3, VW = 260, VH = 460;          // view box in stage px
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(1); renderer.setSize(VW*SCALE, VH*SCALE);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.78;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
+
+// ---------- dimensions (1 unit = 1 stage px) ----------
+const BW = 176, BH = 380, BR = 30, WALL = 6;
+const S = 112;                       // stamp opening (matches site)
+const WIN_Y = 93;                    // window centre y
+const RING = 128;                    // metal ring outer square
+
+function rrect(w, h, r, cx=0, cy=0){
+  const s = new THREE.Shape(), x=cx-w/2, y=cy-h/2;
+  s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r);
+  s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r);
+  s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); return s;
+}
+function rrectPath(w,h,r,cx=0,cy=0){ const p = new THREE.Path(); const s = rrect(w,h,r,cx,cy); p.curves = s.curves; return p; }
+function squarePath(w, cx, cy){ const p = new THREE.Path(); p.moveTo(cx-w/2,cy-w/2); p.lineTo(cx-w/2,cy+w/2); p.lineTo(cx+w/2,cy+w/2); p.lineTo(cx+w/2,cy-w/2); p.closePath(); return p; }
+// perforated stamp outline — same rule as the site: n=9 bites, r = s/(2n)*0.62
+function stampPoints(s, cx, cy){
+  const n=9, r=s/(n*2)*0.62, step=s/n, pts=[];
+  const edge = (ax,ay,bx,by,nx,ny) => {
+    const N=360;
+    for(let k=0;k<N;k++){
+      const t=k/N, d=t*s;                         // distance along edge
+      const j=Math.round(d/step), off=d-j*step;   // nearest bite centre
+      let inset = Math.abs(off)<r ? Math.sqrt(r*r-off*off) : 0;
+      pts.push(new THREE.Vector2(ax+(bx-ax)*t + nx*inset, ay+(by-ay)*t + ny*inset));
+    }
+  };
+  const h=s/2;
+  edge(cx-h,cy-h, cx+h,cy-h, 0, 1);   // bottom, inward = +y
+  edge(cx+h,cy-h, cx+h,cy+h, -1,0);   // right
+  edge(cx+h,cy+h, cx-h,cy+h, 0,-1);   // top
+  edge(cx-h,cy+h, cx-h,cy-h, 1, 0);   // left
+  return pts;
+}
+const ext = (shape, depth, bevel=0.8) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel>0, bevelThickness:bevel, bevelSize:bevel, bevelSegments:3, curveSegments:24 });
+
+const blue  = new THREE.MeshPhysicalMaterial({ color:0x3fa6d4, roughness:.5, clearcoat:.25, clearcoatRoughness:.5 });
+const blue2 = new THREE.MeshPhysicalMaterial({ color:0x67bde3, roughness:.45, clearcoat:.3, clearcoatRoughness:.45 });
+const metal = new THREE.MeshStandardMaterial({ color:0xaeb5bb, metalness:1, roughness:.28 });
+const dark  = new THREE.MeshStandardMaterial({ color:0x1d2a30, roughness:.8 });
+const white = new THREE.MeshStandardMaterial({ color:0xf4f4f1, roughness:.35 });
+
+const g = new THREE.Group(); scene.add(g);
+const add = (geo, mat, z=0) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+
+// floor (with ring hole)
+const floor = rrect(BW, BH, BR); floor.holes.push(squarePath(RING-2, 0, WIN_Y));
+add(ext(floor, 4, 1.2), blue, 0);
+// rim wall
+const rim = rrect(BW, BH, BR); rim.holes.push(rrectPath(BW-WALL*2, BH-WALL*2, BR-WALL));
+add(ext(rim, 21, 1.2), blue, 0);
+
+// raised die plate with slot
+const PW = 158, PT = 172, PB = -19, PH = PT-PB, PCY = (PT+PB)/2;
+const plate = rrect(PW, PH, 12, 0, PCY); plate.holes.push(squarePath(RING, 0, WIN_Y));
+add(ext(plate, 21, 1.4), blue2, 2);
+add(new THREE.BoxGeometry(30, 9, 2), dark, 24.2).position.y = 0;      // slot
+// plate inner lip around the ring
+const lip = squarePath(RING+8, 0, WIN_Y); const lipShape = new THREE.Shape(); lipShape.curves = lip.curves; lipShape.holes.push(squarePath(RING, 0, WIN_Y));
+add(ext(lipShape, 1.2, .5), blue2, 23.2);
+
+// metal stamp ring: square outside, perforated opening inside
+const ringShape = new THREE.Shape(); { const o = squarePath(RING, 0, WIN_Y); ringShape.curves = o.curves; }
+ringShape.holes.push(new THREE.Path(stampPoints(S, 0, WIN_Y).reverse()));
+add(ext(ringShape, 18, .6), metal, 3);
+// inner bevel band (teeth wall) for a stamped-metal look
+const ring2 = new THREE.Shape(stampPoints(S+7, 0, WIN_Y)); ring2.holes.push(new THREE.Path(stampPoints(S, 0, WIN_Y).reverse()));
+add(ext(ring2, 3, .4), metal, 21.5);
+
+// ribs (grid) between plate and dial housing
+const rib = (w,h,x,y) => { const m = add(new THREE.BoxGeometry(w,h,12), blue, 10); m.position.x=x; m.position.y=y; };
+rib(BW-WALL*2, 3, 0, -48); rib(BW-WALL*2, 3, 0, -80);
+rib(3, 89, -42, -63); rib(3, 89, 42, -63);
+rib(3, 40, -84+WALL, 140); // tiny side ribs next to the plate
+rib(BW-WALL*2-PW+4, 3, -(PW/2+3), 120); rib(BW-WALL*2-PW+4, 3, (PW/2+3), 120);
+rib(BW-WALL*2-PW+4, 3, -(PW/2+3), 40); rib(BW-WALL*2-PW+4, 3, (PW/2+3), 40);
+
+// dial housing with lock lever and screws
+const HCY = -145;
+add(ext(rrect(128, 74, 10, 0, HCY), 15, 1.2), blue2, 2);
+const disc = add(new THREE.CylinderGeometry(31, 31, 4, 64), blue2, 0); disc.rotation.x = Math.PI/2; disc.position.set(0, HCY, 19);
+const discRing = add(new THREE.TorusGeometry(31, 1.4, 12, 64), blue, 21); discRing.position.y = HCY;
+const lever = add(ext(rrect(12, 46, 5, 0, HCY), 3, .8), white, 21);
+for (const sx of [-21, 21]) {
+  const sc = add(new THREE.CylinderGeometry(4, 4, 2.4, 24), metal, 0); sc.rotation.x = Math.PI/2; sc.position.set(sx, HCY, 22);
+  const cut = add(new THREE.BoxGeometry(5.5, 1, 1), dark, 23.3); cut.position.set(sx, HCY, 23.3); cut.rotation.z = .6;
+}
+
+// ---------- camera & light ----------
+g.rotation.x = -0.10; g.rotation.y = 0.07;           // upright, just enough tilt to read depth
+const cam = new THREE.OrthographicCamera(-VW/2, VW/2, VH/2, -VH/2, 1, 2000);
+cam.position.set(0, 0, 600); cam.lookAt(0,0,0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x556677, .55));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-160, 260, 420); sun.castShadow = true;
+sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera, { left:-260, right:260, top:300, bottom:-300, near:10, far:1500 });
+sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
+scene.add(sun);
+
+renderer.render(scene, cam);
+renderer.render(scene, cam);
+
+// report where the opening landed, in output-image px
+g.updateMatrixWorld(true);
+const proj = (x,y,z) => { const v = new THREE.Vector3(x,y,z).applyMatrix4(g.matrixWorld).project(cam); return { x:(v.x+1)/2*VW, y:(1-v.y)/2*VH }; };
+const c = proj(0, WIN_Y, 24), a = proj(-S/2, WIN_Y+S/2, 24), b = proj(S/2, WIN_Y-S/2, 24);
+window.RESULT = { png: renderer.domElement.toDataURL('image/png'), center:c, w:b.x-a.x, h:b.y-a.y, VW, VH, SCALE };
+</script></body></html>
