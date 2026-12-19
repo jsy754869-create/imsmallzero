@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>imsmallzero · June. 2001</title>
+<meta name="description" content="전소영 자기소개 — June. 2001 다이어리">
+<meta property="og:title" content="imsmallzero · June. 2001">
+<meta property="og:description" content="우표를 오려 붙이며 넘겨보는 자기소개 다이어리">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inria+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#eae9e7; --teal:#008ea2; --line:#585858; --ink:#000;
+    --serif:'Inria Serif', 'Pretendard', serif;
+    --sans:'Inter', 'Pretendard', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);overflow:hidden}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+  body.punching, body.punching *{cursor:none !important}
+
+  #stage{position:absolute;left:0;top:0;width:1512px;height:982px;transform-origin:0 0;background:var(--bg)}
+
+  /* paper */
+  #paper{position:absolute;left:214px;top:108px;width:1084px;height:766px;background:#fff}
+  .deco{position:absolute;pointer-events:none;user-select:none}
+  #title{position:absolute;left:294px;top:48px;font:italic 400 48px/1 var(--serif);white-space:nowrap;letter-spacing:-.2px}
+  #memo{position:absolute;left:56px;top:489px;width:144px}
+  #memo b{display:block;font:700 24px/29px var(--serif);margin-bottom:4px}
+  #memo i{display:block;white-space:nowrap;font:italic 400 16px/19px var(--serif)}
+
+  #dayhead{position:absolute;left:294px;top:129px;width:790px;height:42px;border-top:2px solid #000;border-bottom:2px solid #000;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;font:400 22px/26px var(--serif);text-align:center}
+  #dayhead span:first-child{color:var(--teal)}
+  .vline{position:absolute;top:129px;width:1px;height:637px;background:var(--line)}
+  .hline{position:absolute;left:294px;width:790px;height:1px;background:var(--line)}
+
+  /* cells */
+  #grid{position:absolute;left:294px;top:171px;width:790px;height:594px}
+  .cell{position:absolute;width:112.714px;height:118.8px}
+  .num{position:absolute;left:1px;top:1px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font:400 16px/1 var(--serif);border-radius:999px;transition:background .25s,color .25s,transform .25s}
+  .cell.sun .num{color:var(--teal)}
+  .cell.active{cursor:pointer}
+  .cell.active .num{background:var(--teal);color:#fff}
+  .cell.active .num::after{content:"";position:absolute;inset:-5px;border-radius:999px;border:1.5px solid var(--teal);opacity:0;animation:ring 2s ease-out infinite}
+  .cell.active:hover{background:rgba(0,142,162,.06)}
+  .cell.active:hover .num{transform:scale(1.08)}
+  .cell.done{cursor:pointer}
+  .cell.done:hover .stamp{transform:rotate(var(--r)) scale(1.07)}
+  @keyframes ring{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.45)}}
+  .stamp{position:absolute;width:64px;height:64px;left:50%;top:50%;margin:-26px 0 0 -32px;transform:rotate(var(--r));transition:transform .25s;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.28))}
+  .stamp img,.stamp canvas{width:100%;height:100%;display:block}
+  .cell .tip{position:absolute;left:38px;top:9px;font:500 11px/14px var(--sans);color:var(--teal);opacity:0;transform:translateX(-4px);transition:.25s;white-space:nowrap;pointer-events:none}
+  .cell.active:hover .tip{opacity:1;transform:none}
+  .cell.done .tip{color:#888}
+  .cell.done:hover .tip{opacity:1;transform:none}
+
+  /* contacts */
+  #contacts{position:absolute;right:28px;bottom:26px;display:flex;flex-direction:column;gap:7px;font:400 12px/16px var(--sans)}
+  #contacts a{display:grid;grid-template-columns:18px 64px auto;align-items:center;gap:8px;color:#909090;text-decoration:none;transition:color .2s}
+  #contacts a:hover{color:#222}
+  #contacts a:hover .v{text-decoration:underline;text-underline-offset:2px}
+  #contacts svg{width:18px;height:18px;display:block}
+
+  /* punch overlay */
+  #veil{position:absolute;inset:0;background:rgba(234,233,231,.0);pointer-events:none;transition:background .5s}
+  #veil.on{background:rgba(40,40,40,.28);pointer-events:auto}
+  #photoWrap{position:absolute;left:0;top:0;background:#fff;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.15);transform:translateY(760px);visibility:hidden;transition:transform .8s cubic-bezier(.2,.9,.25,1),visibility 0s .8s}
+  #photoWrap.up{transform:translateY(0);visibility:visible;transition:transform .8s cubic-bezier(.2,.9,.25,1),visibility 0s}
+  #photoWrap canvas{display:block}
+  #photoHead{position:absolute;left:0;bottom:calc(100% + 14px);display:flex;flex-direction:column;gap:8px;white-space:nowrap;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+  #photoHead .t{font:italic 400 26px/1 var(--serif)}
+  #photoHead .t small{font:500 13px/1 var(--sans);font-style:normal;margin-left:8px;opacity:.9}
+  #photoHead .h{font:400 12px/1.4 var(--sans);opacity:.95}
+  #closePhoto{position:absolute;right:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:0;background:#222;color:#fff;font:400 16px/30px var(--sans);display:none}
+  #punchCursor{position:absolute;left:0;top:0;width:334px;height:253px;pointer-events:none;display:none;z-index:50;transform-origin:83px 105px;transition:scale .08s}
+  #punchCursor.press{scale:.93}
+  #punchCursor img{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+  #aim{position:absolute;pointer-events:none;display:none;z-index:49;border:1.5px dashed rgba(255,255,255,.95);outline:1px dashed rgba(0,0,0,.35);outline-offset:-3px}
+  .flying{position:absolute;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+
+  /* topic page */
+  #page{position:absolute;left:214px;top:108px;width:1084px;height:766px;background:#fff;display:none;z-index:40;overflow:hidden;border:1px solid var(--line)}
+  #page .in{position:absolute;inset:0;opacity:0;transition:opacity .45s .1s}
+  #page.show .in{opacity:1}
+  #page .left{position:absolute;left:72px;top:72px;width:330px}
+  #page .no{font:italic 400 20px/1 var(--serif);color:var(--teal)}
+  #page .date{margin-top:10px;font:400 15px/1 var(--serif);color:#555}
+  #page h2{margin-top:26px;font:600 40px/1.2 'Pretendard',var(--sans);letter-spacing:-1px}
+  #page .kw{margin-top:12px;font:400 14px/1.5 var(--sans);color:#777}
+  #page .bigstamp{margin-top:44px;width:230px;height:230px;transform:rotate(-4deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+  #page .bigstamp img{width:100%;height:100%}
+  #page .right{position:absolute;left:460px;top:72px;right:72px;bottom:120px;border:1px dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#999;font:400 14px/1.6 var(--sans);text-align:center;padding:24px}
+  #page .right img{max-width:100%;max-height:70%;object-fit:contain}
+  #page .actions{position:absolute;right:72px;bottom:48px;display:flex;gap:12px}
+  #page button{font:500 14px/1 var(--sans);padding:14px 22px;border-radius:999px;border:1px solid #000;background:#fff;cursor:pointer;transition:.2s}
+  #page button.primary{background:#000;color:#fff}
+  #page button:hover{transform:translateY(-1px)}
+  #zoomer{position:absolute;background:#fff;border:1px solid var(--line);z-index:39;display:none}
+
+  #toast{position:absolute;left:50%;top:40px;transform:translate(-50%,-10px);background:#111;color:#fff;font:400 13px/1 var(--sans);padding:12px 18px;border-radius:999px;opacity:0;transition:.35s;pointer-events:none;z-index:80}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="paper">
+    <div class="vline" style="left:294px"></div>
+    <div id="vlines"></div>
+    <div id="hlines"></div>
+    <div id="dayhead"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+    <div id="memo"><b>3 Things</b><i>Infinite possibilities<br>Infinite curiosity<br>Infinite patience</i></div>
+    <img class="deco" src="img/book.png" alt="" style="left:796px;top:-118px;width:268px;height:258px">
+    <img class="deco" src="img/doll.png" alt="" style="left:0;top:521px;width:256px;height:256px">
+    <img class="deco" src="img/plant.png" alt="" style="left:49px;top:-8px;width:253px;height:253px">
+    <div id="title">June. 2001</div>
+    <img class="deco" src="img/nintendo.png" alt="" style="left:121px;top:267px;width:187px;height:179px">
+    <img class="deco" src="img/flute.png" alt="" style="left:-56px;top:95px;width:430px;height:602px">
+    <div id="grid"></div>
+  </div>
+
+  <nav id="contacts" aria-label="연락처">
+    <a href="https://www.instagram.com/imsmallzero/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1" y="1" width="22" height="22" rx="6.5" fill="url(#ig)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.05" fill="#fff"/></svg>
+      <span>Instagram</span><span class="v">@imsmallzero</span></a>
+    <a href="mailto:jsy754869@gmail.com">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.5" fill="#fff" stroke="#e3e3e3"/><path d="M5 8.2v8.3h2.6V10.6L12 13.8l4.4-3.2v5.9H19V8.2c0-1.1-1.3-1.8-2.2-1.1L12 10.6 7.2 7.1C6.3 6.4 5 7.1 5 8.2z" fill="#EA4335"/><path d="M5 8.2v8.3h2.6V10.6z" fill="#4285F4"/><path d="M16.4 10.6v5.9H19V8.2z" fill="#34A853"/><path d="M16.4 10.6 19 8.7V8.2c0-1.1-1.3-1.8-2.2-1.1l-.4.3z" fill="#FBBC04"/></svg>
+      <span>Mail</span><span class="v">jsy754869@gmail.com</span></a>
+    <a href="https://www.linkedin.com/in/so-young-jun-929434274/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0A66C2"/><rect x="5.3" y="9.6" width="2.8" height="8.6" fill="#fff"/><circle cx="6.7" cy="6.8" r="1.65" fill="#fff"/><path d="M10.4 9.6h2.7v1.2c.4-.8 1.4-1.4 2.8-1.4 2.6 0 3.2 1.7 3.2 3.9v4.9h-2.8v-4.3c0-1.1-.1-2.3-1.6-2.3s-1.6 1.1-1.6 2.2v4.4h-2.7z" fill="#fff"/></svg>
+      <span>LinkedIn</span><span class="v">so-young-jun</span></a>
+  </nav>
+
+  <div id="veil"></div>
+  <div id="photoWrap"><div id="photoHead"><div class="t"></div><div class="h">펀칭기로 마음에 드는 부분을 눌러 우표를 오려보세요</div></div><canvas id="photo"></canvas></div>
+  <div id="aim"></div>
+  <div id="punchCursor"><img src="img/punch.png" alt=""></div>
+  <div id="zoomer"></div>
+  <div id="page"><div class="in"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const W = 1512, H = 982;
+  const stage = document.getElementById('stage');
+  let scale = 1;
+  function fit(){
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    const x = (innerWidth - W*scale)/2, y = (innerHeight - H*scale)/2;
+    stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  }
+  addEventListener('resize', fit); fit();
+  const toStage = e => { const r = stage.getBoundingClientRect(); return { x:(e.clientX - r.left)/scale, y:(e.clientY - r.top)/scale }; };
+
+  // ---------- topics (12 → 30) ----------
+  const TOPICS = [
+    ['인생 그래프','트루먼쇼 짤','photos/12.jpg','photos/life-graph.jpg'],
+    ['자문자답 인터뷰','깨달았어 짤','photos/13.jpg'],
+    ['소설 쓰기','알베르 카뮈','photos/14.jpg'],
+    ['이미지','우사기','photos/15.jpg'],
+    ['카페 지도','카페','photos/16.jpg'],
+    ['웃긴 썰','지미 쇼 AI','photos/17.jpg'],
+    ['플레이리스트','Blurry 앨범 커버','photos/18.jpg'],
+    ['좋아하는 영화','제가 누군지 모르시나요','photos/19.jpg'],
+    ['진격거 매거진','아르민 바다','photos/20.jpg'],
+    ['지인 소개','동숲(카페)','photos/21.jpg'],
+    ['2027 다이어리','표지(미정)',null],
+    ['독서','책 먹는 여우','photos/23.jpg'],
+    ['기깔나는 맛평가','렌고쿠 우마이','photos/24.jpg'],
+    ['빠숀','카탈로그',null],
+    ['갔다온 여행지','하늘, 비행기','photos/26.jpg'],
+    ['나를 스쳐간 식물','식물 사진','photos/27.jpg'],
+    ['게임','젤다','photos/28.jpg'],
+    ['웹툰','덴마','photos/29.jpg'],
+    ['회고록 (3 Things)','셀카',null],
+  ].map((t,i)=>({no:i+1, date:12+i, title:t[0], kw:t[1], photo:t[2], extra:t[3]||null}));
+  const byDate = d => TOPICS.find(t=>t.date===d);
+  const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+  // ---------- state ----------
+  const KEY = 'imsmallzero-v1';
+  let state = { next:12, stamps:{} };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.next) state = s; } catch(e){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+  // ---------- grid ----------
+  const CW = 790/7, CH = 118.8;
+  const vl = document.getElementById('vlines'), hl = document.getElementById('hlines');
+  for (let i=1;i<7;i++){ const d=document.createElement('div'); d.className='vline'; d.style.left=(294+i*112.714)+'px'; vl.appendChild(d); }
+  for (let i=1;i<5;i++){ const d=document.createElement('div'); d.className='hline'; d.style.top=(171+i*CH)+'px'; hl.appendChild(d); }
+  const grid = document.getElementById('grid');
+  const cells = {};
+  for (let day=1; day<=30; day++){
+    const idx = day + 4; // June 1, 2001 = Friday
+    const row = Math.floor(idx/7), col = idx%7;
+    const c = document.createElement('div');
+    c.className = 'cell' + (col===0?' sun':'');
+    c.style.left = (col*112.714)+'px'; c.style.top = (row*CH)+'px';
+    c.innerHTML = `<div class="num">${day}</div>`;
+    c.dataset.day = day; c.dataset.col = col; c.dataset.row = row;
+    const t = byDate(day);
+    if (t){ const tip=document.createElement('div'); tip.className='tip'; tip.textContent=t.title; c.appendChild(tip); }
+    grid.appendChild(c); cells[day] = c;
+    c.addEventListener('click', () => onCell(day));
+  }
+  function cellCenter(day){
+    const c = cells[day];
+    return { x: 214+294+parseFloat(c.style.left)+CW/2, y: 108+171+parseFloat(c.style.top)+CH/2+6 };
+  }
+  function cellRect(day){
+    const c = cells[day];
+    return { x: 214+294+parseFloat(c.style.left), y: 108+171+parseFloat(c.style.top), w: CW, h: CH };
+  }
+  function addStampToCell(day, src, rot){
+    const c = cells[day];
+    c.querySelector('.stamp')?.remove();
+    const s = document.createElement('div'); s.className='stamp'; s.style.setProperty('--r', rot+'deg');
+    const im = new Image(); im.src = src; im.alt = byDate(day)?.title+' 우표'; s.appendChild(im);
+    c.appendChild(s);
+  }
+  function render(){
+    for (let d=12; d<=30; d++){
+      const c = cells[d];
+      c.classList.toggle('active', d===state.next);
+      c.classList.toggle('done', !!state.stamps[d]);
+      if (state.stamps[d] && !c.querySelector('.stamp')) addStampToCell(d, state.stamps[d].src, state.stamps[d].rot);
+    }
+  }
+  render();
+
+  // ---------- stamp shape ----------
+  const S = 112;            // stamp size in stage px
+  const RES = 2;            // pixel density for canvases
+  function perforate(ctx, s){ // s in canvas px; bites along the edge
+    const n = 9, r = s/(n*2)*0.62, step = s/n;
+    ctx.save(); ctx.globalCompositeOperation='destination-out'; ctx.beginPath();
+    for (let i=0;i<=n;i++){
+      const p = i*step;
+      for (const [x,y] of [[p,0],[p,s],[0,p],[s,p]]){ ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,Math.PI*2); }
+    }
+    ctx.fill(); ctx.restore();
+  }
+  const shape = document.createElement('canvas'); shape.width = shape.height = S*RES;
+  { const g = shape.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,S*RES,S*RES); perforate(g, S*RES); }
+
+  // ---------- placeholder photo ----------
+  function placeholder(t){
+    const c = document.createElement('canvas'); c.width=900; c.height=700; const g=c.getContext('2d');
+    const gr = g.createLinearGradient(0,0,900,700); gr.addColorStop(0,'#cfe6ea'); gr.addColorStop(1,'#f3efe6');
+    g.fillStyle=gr; g.fillRect(0,0,900,700);
+    g.fillStyle='rgba(0,142,162,.12)'; for(let i=0;i<14;i++){ g.beginPath(); g.arc(Math.random()*900,Math.random()*700,40+Math.random()*120,0,7); g.fill(); }
+    g.fillStyle='#0b6f7e'; g.textAlign='center';
+    g.font='italic 64px "Inria Serif", serif'; g.fillText('No.'+String(t.no).padStart(2,'0'),450,320);
+    g.font='600 40px Pretendard, sans-serif'; g.fillText(t.title,450,390);
+    g.font='400 24px Pretendard, sans-serif'; g.fillStyle='#5c8a90'; g.fillText('사진 준비 중 · '+t.kw,450,440);
+    return c;
+  }
+  const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+
+  // ---------- punch flow ----------
+  const veil = document.getElementById('veil');
+  const wrap = document.getElementById('photoWrap');
+  const photo = document.getElementById('photo');
+  const pctx = photo.getContext('2d');
+  const head = wrap.querySelector('.t');
+  const cursor = document.getElementById('punchCursor');
+  const aim = document.getElementById('aim');
+  const PAD = 12;
+  let mode = 'idle', cur = null, geo = null;
+
+  async function openPunch(t){
+    mode = 'loading'; cur = t;
+    let src;
+    try { src = t.photo ? await loadImg(t.photo) : placeholder(t); } catch(e){ src = placeholder(t); }
+    const iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+    const k = Math.min(560/iw, 470/ih);
+    const w = Math.round(iw*k), h = Math.round(ih*k);
+    photo.width = w*RES; photo.height = h*RES; photo.style.width = w+'px'; photo.style.height = h+'px';
+    pctx.drawImage(src, 0, 0, w*RES, h*RES);
+    const left = Math.round((W - (w+PAD*2))/2 + 40), top = Math.round(H - (h+PAD*2) - 64);
+    wrap.style.left = left+'px'; wrap.style.top = top+'px';
+    geo = { x:left+PAD, y:top+PAD, w, h };
+    head.innerHTML = `June ${t.date}<small>No.${String(t.no).padStart(2,'0')} ${t.title}</small>`;
+    veil.classList.add('on');
+    wrap.classList.remove('up'); void wrap.offsetWidth; wrap.classList.add('up');
+    setTimeout(()=>{ mode='punch'; document.body.classList.add('punching'); }, 650);
+  }
+  function clampCenter(p){
+    return { x: Math.min(Math.max(p.x, geo.x+S/2), geo.x+geo.w-S/2), y: Math.min(Math.max(p.y, geo.y+S/2), geo.y+geo.h-S/2) };
+  }
+  function overPhoto(p){ return geo && p.x>=geo.x-20 && p.x<=geo.x+geo.w+20 && p.y>=geo.y-20 && p.y<=geo.y+geo.h+20; }
+
+  stage.addEventListener('pointermove', e => {
+    if (mode!=='punch') { cursor.style.display='none'; aim.style.display='none'; return; }
+    const p = toStage(e);
+    cursor.style.display='block';
+    cursor.style.left = (p.x-83)+'px'; cursor.style.top = (p.y-105)+'px';
+    if (overPhoto(p)){
+      const c = clampCenter(p);
+      aim.style.display='block'; aim.style.left=(c.x-S/2)+'px'; aim.style.top=(c.y-S/2)+'px'; aim.style.width=S+'px'; aim.style.height=S+'px';
+    } else aim.style.display='none';
+  });
+  stage.addEventListener('pointerdown', e => { if (mode==='punch') cursor.classList.add('press'); });
+  addEventListener('pointerup', () => cursor.classList.remove('press'));
+  veil.addEventListener('click', e => { if (mode==='punch' && !overPhoto(toStage(e))) closePunch(); });
+  wrap.addEventListener('click', e => { if (mode==='punch') doPunch(toStage(e)); });
+  addEventListener('keydown', e => { if (e.key==='Escape' && mode==='punch') closePunch(); });
+
+  function closePunch(){
+    mode='idle'; document.body.classList.remove('punching');
+    cursor.style.display='none'; aim.style.display='none';
+    wrap.classList.remove('up'); veil.classList.remove('on');
+  }
+
+  function doPunch(p){
+    if (!overPhoto(p)) return;
+    mode = 'busy';
+    const c = clampCenter(p);
+    const sx = (c.x - S/2 - geo.x)*RES, sy = (c.y - S/2 - geo.y)*RES;
+    // cut stamp
+    const st = document.createElement('canvas'); st.width = st.height = S*RES;
+    const g = st.getContext('2d');
+    g.drawImage(photo, sx, sy, S*RES, S*RES, 0, 0, S*RES, S*RES);
+    perforate(g, S*RES);
+    // hole in photo
+    pctx.save(); pctx.globalCompositeOperation='destination-out'; pctx.drawImage(shape, sx, sy); pctx.restore();
+    let src; try { src = st.toDataURL('image/webp', .9); if (!src.startsWith('data:image/webp')) src = st.toDataURL('image/png'); } catch(e){ src = st.toDataURL('image/png'); }
+
+    aim.style.display='none';
+    const fly = document.createElement('img'); fly.className='flying'; fly.src = src;
+    fly.style.left=(c.x-S/2)+'px'; fly.style.top=(c.y-S/2)+'px'; fly.style.width=S+'px'; fly.style.height=S+'px';
+    stage.appendChild(fly);
+    setTimeout(()=>{ document.body.classList.remove('punching'); cursor.style.display='none'; }, 250);
+
+    const t = cur, target = cellCenter(t.date);
+    const rot = Math.round((Math.random()*10-5)*10)/10;
+    const dx = target.x - c.x, dy = target.y - c.y, k = 64/S;
+    fly.animate([
+      { transform:'translate(0,0) scale(1) rotate(0)' },
+      { transform:'translate(0,-26px) scale(1.12) rotate(-3deg)', offset:.22 },
+      { transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(${rot}deg)` }
+    ], { duration:1100, delay:150, easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards' }).finished.then(()=>{
+      fly.remove();
+      state.stamps[t.date] = { src, rot };
+      addStampToCell(t.date, src, rot);
+      const s = cells[t.date].querySelector('.stamp');
+      s.animate([{transform:`rotate(${rot}deg) scale(1.18)`},{transform:`rotate(${rot}deg) scale(1)`}],{duration:260,easing:'ease-out'});
+      cells[t.date].classList.add('done');
+      save();
+      setTimeout(()=>enterTopic(t, true), 650);
+    });
+    setTimeout(()=>{ wrap.classList.remove('up'); veil.classList.remove('on'); }, 700);
+  }
+
+  // ---------- topic page (entry: the stamped cell opens into a page) ----------
+  const zoomer = document.getElementById('zoomer');
+  const page = document.getElementById('page');
+  const pageIn = page.querySelector('.in');
+  const PAPER = { x:214, y:108, w:1084, h:766 };
+
+  function enterTopic(t, fresh){
+    mode = 'topic';
+    const r = cellRect(t.date);
+    zoomer.style.display='block';
+    Object.assign(zoomer.style, { left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px' });
+    const stamp = state.stamps[t.date];
+    const dow = DOW[(t.date+4)%7];
+    pageIn.innerHTML = `
+      <div class="left">
+        <div class="no">No.${String(t.no).padStart(2,'0')}</div>
+        <div class="date">June ${t.date}, 2001 · ${dow}</div>
+        <h2>${t.title}</h2>
+        <div class="kw">${t.kw}</div>
+        ${stamp ? `<div class="bigstamp"><img src="${stamp.src}" alt=""></div>` : ''}
+      </div>
+      <div class="right">
+        ${t.extra ? `<img src="${t.extra}" alt="">` : ''}
+        <div>「${t.title}」 자기소개 내용이 이 자리에 들어갈 예정이에요.</div>
+      </div>
+      <div class="actions">
+        <button class="back primary">← 다이어리로 돌아가기</button>
+      </div>`;
+    zoomer.animate([
+      { left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px' },
+      { left:PAPER.x+'px', top:PAPER.y+'px', width:PAPER.w+'px', height:PAPER.h+'px' }
+    ], { duration:700, easing:'cubic-bezier(.65,0,.25,1)', fill:'forwards' }).finished.then(()=>{
+      page.style.display='block'; requestAnimationFrame(()=>page.classList.add('show'));
+    });
+    openT = t;
+    try { history.pushState({day:t.date}, '', '#june-'+t.date); } catch(e){}
+    pageIn.querySelector('.back').onclick = () => history.back();
+    if (fresh){ state.next = Math.max(state.next, t.date+1); save(); }
+  }
+  let openT = null;
+  addEventListener('popstate', () => { if (openT && mode==='topic') { const t=openT; openT=null; exitTopic(t); } });
+  addEventListener('keydown', e => { if (e.key==='Escape' && mode==='topic' && openT) history.back(); });
+  function exitTopic(t){
+    page.classList.remove('show');
+    setTimeout(()=>{
+      page.style.display='none';
+      const r = cellRect(t.date);
+      zoomer.animate([
+        { left:PAPER.x+'px', top:PAPER.y+'px', width:PAPER.w+'px', height:PAPER.h+'px', opacity:1 },
+        { left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px', opacity:0 }
+      ], { duration:650, easing:'cubic-bezier(.65,0,.25,1)', fill:'forwards' }).finished.then(()=>{
+        zoomer.style.display='none'; zoomer.getAnimations().forEach(a=>a.cancel());
+        mode='idle'; render();
+        if (state.next>30 && t.date===30) toast('6월의 모든 우표를 모았어요. 봐주셔서 고마워요!');
+        else if (state.next<=30) cells[state.next].querySelector('.num').animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:520,delay:150,easing:'ease-out'});
+      });
+    }, 300);
+  }
+
+  function onCell(day){
+    if (mode!=='idle') return;
+    const t = byDate(day); if (!t) return;
+    if (state.stamps[day]) return enterTopic(t, false);
+    if (day===state.next) return openPunch(t);
+    if (day>state.next) toast(`June ${state.next}부터 차례로 열어주세요`);
+  }
+
+  const toastEl = document.getElementById('toast'); let tt;
+  function toast(m){ toastEl.textContent=m; toastEl.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>toastEl.classList.remove('on'),2200); }
+
+  // dev helper: ?reset clears progress
+  if (location.search.includes('reset')) { try{localStorage.removeItem(KEY);}catch(e){} history.replaceState(null,'',location.pathname); location.reload(); }
+  if (location.hash) history.replaceState(null,'',location.pathname);
+})();
+</script>
+</body>
+</html>
